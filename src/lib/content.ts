@@ -60,6 +60,16 @@ export function byDateDescending<T extends { data?: EntryData; publishedAt?: str
   });
 }
 
+export function pageBody(entry: {
+  body?: string;
+  data: EntryData;
+}): { body: string; format: "markdown" | "html" } {
+  return {
+    body: entry.body ?? "",
+    format: entry.data.body_format === "html" ? "html" : "markdown",
+  };
+}
+
 export function slugify(value: string): string {
   return value
     .normalize("NFKD")
