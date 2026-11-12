@@ -1,10 +1,10 @@
 ---
 title: About
-description: "Hi, I'm Matt Kevan, a designer and artist based in Manchester."
+description: 'Hi, I''m Matt Kevan, a designer and artist based in Manchester.'
+featured: false
+author: Matt Kevan
+body_format: markdown
 layout: post
-permalink: /about/
-eleventyExcludeFromCollections: true
-
 ---
 
 Throughout my career I've focused on building and growing high-performing creative teams, developing processes and ways of working that deliver real value while also providing a creative and supportive environment.

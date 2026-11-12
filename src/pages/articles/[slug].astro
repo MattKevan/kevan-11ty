@@ -1,15 +1,22 @@
 ---
-import { getEmDashEntry } from "emdash";
+import { getCollection, getEntry } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageBanner from "../../components/PageBanner.astro";
 import ContentBody from "../../components/ContentBody.astro";
-const { entry } = await getEmDashEntry("articles", Astro.params.slug ?? "");
-const data = entry?.data ?? { title: "Article not found", description: "", body: "", body_format: "markdown" };
-if (!entry) Astro.response.status = 404;
+import { pageBody } from "../../lib/content";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("articles");
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { data } = entry;
+const body = pageBody({ body: entry.body, data });
 ---
 <BaseLayout title={data.title} description={data.description} image={data.image} type="article">
   <article>
     <PageBanner title={data.title} description={data.description} date={data.date} banner={data.banner ?? data.image} categories={data.categories} tags={data.tags} />
-    <ContentBody body={data.body} bodyFormat={data.body_format} />
+    <ContentBody body={body.body} bodyFormat={body.format} />
   </article>
 </BaseLayout>

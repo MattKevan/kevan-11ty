@@ -1,10 +1,10 @@
 ---
-import { getEmDashCollection, getEmDashEntry } from "emdash";
+import { getCollection, getEntry } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageBanner from "../../components/PageBanner.astro";
 import ContentCard from "../../components/ContentCard.astro";
 import { byDateDescending, listValue } from "../../lib/content";
-const [{ entries }, { entry: page }] = await Promise.all([getEmDashCollection("work"), getEmDashEntry("pages", "work")]);
+const [entries, page] = await Promise.all([getCollection("work"), getEntry("pages", "work")]);
 const work = byDateDescending(entries);
 const data = page?.data ?? { title: "Work", description: "Case studies of UX, design and development work, from conception to execution." };
 const groups = [

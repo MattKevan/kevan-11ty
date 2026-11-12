@@ -63,6 +63,7 @@ export const projectSchema = base;
 export const artworkSchema = base;
 
 export const pageSchema = base.extend({
+  author: z.string().optional(),
   permalink: z.string().optional(),
   eleventyExcludeFromCollections: z.boolean().optional(),
 });

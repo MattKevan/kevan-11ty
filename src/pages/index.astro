@@ -1,15 +1,14 @@
 ---
-import { getEmDashCollection, getEmDashEntry } from "emdash";
+import { getCollection, getEntry } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ContentCard from "../components/ContentCard.astro";
-import { Image } from "emdash/ui";
-import { byDateDescending, isFeatured } from "../lib/content";
+import { byDateDescending, imageUrl, isFeatured } from "../lib/content";
 
-const [{ entries: rawArticles }, { entries: rawProjects }, { entries: rawArtwork }, { entry: home }] = await Promise.all([
-  getEmDashCollection("articles"),
-  getEmDashCollection("projects"),
-  getEmDashCollection("artwork"),
-  getEmDashEntry("pages", "home"),
+const [rawArticles, rawProjects, rawArtwork, home] = await Promise.all([
+  getCollection("articles"),
+  getCollection("projects"),
+  getCollection("artwork"),
+  getEntry("pages", "home"),
 ]);
 const articles = byDateDescending(rawArticles);
 const projects = byDateDescending(rawProjects).filter((item) => isFeatured(item.data.featured));
@@ -22,10 +21,11 @@ const heroImage = featuredArticle?.data.banner ?? featuredArticle?.data.image;
 ---
 
 <BaseLayout title={intro.title ?? "Matt Kevan"} description={intro.description ?? "Art, design & code."}>
+  <h1 class="sr-only">{intro.title ?? "Matt Kevan"} — Art, design & code</h1>
   <div class="mb-12 border-b border-black bg-left-top" style="background-image:url('/images/patterns/16.svg')">
     {featuredArticle && <a href={`/articles/${featuredArticle.slug}/`} class="block border-y border-black">
       <div class="relative overflow-hidden border-y border-black bg-cover bg-center py-24">
-        {heroImage && <Image image={heroImage as any} alt={featuredArticle.data.title ?? ""} class="absolute inset-0 h-full w-full object-cover" width={1920} height={1080} priority />}
+        {heroImage && <img src={imageUrl(heroImage)} alt={featuredArticle.data.title ?? ""} class="absolute inset-0 h-full w-full object-cover" width="1920" height="1080" fetchpriority="high" />}
         <div class="relative mx-auto max-w-6xl px-6">
           <div class="border border-black bg-white shadow-line md:w-1/2">
             <div class="p-8">

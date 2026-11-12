@@ -1,10 +1,10 @@
 ---
-import { getEmDashCollection, getEmDashEntry } from "emdash";
+import { getCollection, getEntry } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PageBanner from "../../components/PageBanner.astro";
 import ContentCard from "../../components/ContentCard.astro";
 import { byDateDescending } from "../../lib/content";
-const [{ entries }, { entry: page }] = await Promise.all([getEmDashCollection("artwork"), getEmDashEntry("pages", "artwork")]);
+const [entries, page] = await Promise.all([getCollection("artwork"), getEntry("pages", "artwork")]);
 const artwork = byDateDescending(entries);
 const data = page?.data ?? { title: "Artwork", description: "Discover my personal art projects, where I explore the crossover between creativity, design and technology." };
 ---

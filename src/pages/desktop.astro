@@ -1,26 +1,25 @@
 ---
-import { getEmDashCollection, getEmDashEntry } from "emdash";
+import { getCollection, getEntry } from "astro:content";
 import DesktopLayout from "../layouts/DesktopLayout.astro";
 import Window from "../components/desktop/Window.astro";
 import DesktopIcon from "../components/desktop/DesktopIcon.astro";
 import GridIcon from "../components/desktop/GridIcon.astro";
 import { byDateDescending } from "../lib/content";
 
-const [{ entries: workEntries }, { entries: articleEntries }, { entry: home }] =
-  await Promise.all([
-    getEmDashCollection("work"),
-    getEmDashCollection("articles"),
-    getEmDashEntry("pages", "home"),
-  ]);
+const [workEntries, articleEntries, home] = await Promise.all([
+  getCollection("work"),
+  getCollection("articles"),
+  getEntry("pages", "home"),
+]);
 
 const toDocument = (
-  entry: { slug: string; data?: { title?: string } },
+  entry: { id: string; data?: { title?: string } },
   idPrefix: string,
   path: string,
 ) => ({
-  id: `${idPrefix}-${entry.slug}`,
-  title: entry.data?.title ?? entry.slug,
-  href: `/${path}/${entry.slug}/`,
+  id: `${idPrefix}-${entry.id}`,
+  title: entry.data?.title ?? entry.id,
+  href: `/${path}/${entry.id}/`,
 });
 
 const workDocuments = byDateDescending(workEntries).map((entry) =>

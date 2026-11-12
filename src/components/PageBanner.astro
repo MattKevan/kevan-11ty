@@ -1,6 +1,5 @@
 ---
-import { formatDate, listValue } from "../lib/content";
-import { Image } from "emdash/ui";
+import { formatDate, imageUrl, listValue } from "../lib/content";
 interface Props {
   title?: string;
   description?: string;
@@ -17,7 +16,7 @@ const labels = listValue(categories).length ? listValue(categories) : listValue(
 <div class=" border-black bg-white">
   {background ? (
     <div class="relative flex h-[45vh] min-h-64 flex-col overflow-hidden bg-center md:h-[calc(100vh-60px)] pt-16" role="img" aria-label={title}>
-      <Image image={banner as any} alt={title} class="absolute inset-0 h-full w-full object-cover" width={1920} height={1080} priority />
+      <img src={imageUrl(banner)} alt={title} class="absolute inset-0 h-full w-full object-cover" width="1920" height="1080" fetchpriority="high" />
       <div class="relative flex-grow bg-center bg-cover"></div>
     </div>
   ) : <div class="h-[32px] border-b border-black bg-left-top" style="background-image:url('/images/patterns/16.svg')"></div>}

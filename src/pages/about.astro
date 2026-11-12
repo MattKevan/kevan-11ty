@@ -1,9 +1,9 @@
 ---
-import { getEmDashEntry } from "emdash";
+import { getEntry } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageBanner from "../components/PageBanner.astro";
 import ContentBody from "../components/ContentBody.astro";
-const { entry } = await getEmDashEntry("pages", "about");
+const entry = await getEntry("pages", "about");
 const data = entry?.data ?? { title: "About", description: "", body: "", body_format: "markdown" };
 if (!entry) Astro.response.status = 404;
 ---
