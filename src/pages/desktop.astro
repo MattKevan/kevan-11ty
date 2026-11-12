@@ -13,17 +13,27 @@ const [{ entries: workEntries }, { entries: articleEntries }, { entry: home }] =
     getEmDashEntry("pages", "home"),
   ]);
 
+const toDocument = (
+  entry: { slug: string; data?: { title?: string } },
+  idPrefix: string,
+  path: string,
+) => ({
+  id: `${idPrefix}-${entry.slug}`,
+  title: entry.data?.title ?? entry.slug,
+  href: `/${path}/${entry.slug}/`,
+});
+
+const workDocuments = byDateDescending(workEntries).map((entry) =>
+  toDocument(entry, "work", "work"),
+);
+const articleDocuments = byDateDescending(articleEntries).map((entry) =>
+  toDocument(entry, "article", "articles"),
+);
+
+// The Archive grid only has room for a taster; the folders carry the rest.
 const documents = [
-  ...byDateDescending(workEntries).slice(0, 6).map((entry) => ({
-    id: `work-${entry.slug}`,
-    title: entry.data.title ?? entry.slug,
-    href: `/work/${entry.slug}/`,
-  })),
-  ...byDateDescending(articleEntries).slice(0, 6).map((entry) => ({
-    id: `article-${entry.slug}`,
-    title: entry.data.title ?? entry.slug,
-    href: `/articles/${entry.slug}/`,
-  })),
+  ...workDocuments.slice(0, 6),
+  ...articleDocuments.slice(0, 6),
 ];
 
 const requestedWindow = Astro.url.searchParams.get("window");
@@ -114,12 +124,14 @@ const fallbackLinks = [
         <GridIcon
           id="folder-work"
           href="/work/"
+          window="work"
           label="Work"
           icon="folder"
         />
         <GridIcon
           id="folder-articles"
           href="/articles/"
+          window="articles"
           label="Articles"
           icon="folder"
         />
@@ -186,6 +198,64 @@ const fallbackLinks = [
       <p class="mb-3">
         <a class="underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" href="/desktop?window=disk">Open the Archive</a> ·
         <a class="underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" href="/">Back to the main site</a>
+      </p>
+    </Window>
+
+    <Window
+      id="work"
+      title="Work"
+      chrome="mac"
+      open={isOpen("work")}
+      x={168}
+      y={104}
+      width={560}
+      height={420}
+    >
+      <ul
+        class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-0.5 p-0"
+        aria-label="Work"
+      >
+        {workDocuments.map((doc) => (
+          <GridIcon
+            id={`${doc.id}-window`}
+            href={doc.href}
+            label={doc.title}
+            icon="doc"
+            sortable={false}
+          />
+        ))}
+      </ul>
+      <p class="mt-3 border-t border-black pt-2 text-xs">
+        <a class="underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" href="/work/">Open the full Work index</a>
+      </p>
+    </Window>
+
+    <Window
+      id="articles"
+      title="Articles"
+      chrome="mac"
+      open={isOpen("articles")}
+      x={216}
+      y={136}
+      width={560}
+      height={420}
+    >
+      <ul
+        class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-0.5 p-0"
+        aria-label="Articles"
+      >
+        {articleDocuments.map((doc) => (
+          <GridIcon
+            id={`${doc.id}-window`}
+            href={doc.href}
+            label={doc.title}
+            icon="doc"
+            sortable={false}
+          />
+        ))}
+      </ul>
+      <p class="mt-3 border-t border-black pt-2 text-xs">
+        <a class="underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" href="/articles/">Open the full Articles index</a>
       </p>
     </Window>
   </div>

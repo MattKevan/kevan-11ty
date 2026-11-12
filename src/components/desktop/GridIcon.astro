@@ -9,9 +9,18 @@ interface Props {
   /** If set, the client script opens this window instead of navigating. */
   window?: string;
   icon?: "disk" | "about" | "folder" | "doc" | "readme" | "app";
+  /** Only the Archive grid is reorderable; disable the drag handle elsewhere. */
+  sortable?: boolean;
 }
 
-const { id, href, label, window: openWindow, icon = "doc" } = Astro.props;
+const {
+  id,
+  href,
+  label,
+  window: openWindow,
+  icon = "doc",
+  sortable = true,
+} = Astro.props;
 
 const Glyph =
   icon === "disk"
@@ -25,7 +34,11 @@ const Glyph =
           : FileText;
 ---
 
-<li class="group/icon relative" data-sortable-item data-icon-id={id}>
+<li
+  class="group/icon relative"
+  data-sortable-item={sortable ? "" : undefined}
+  data-icon-id={id}
+>
   <a
     class="flex w-full flex-col items-center gap-1.5 border border-transparent px-1.5 py-2.5 text-center text-xs leading-tight text-black no-underline hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-black"
     href={href}
@@ -46,7 +59,7 @@ const Glyph =
           src="/images/icons/file.svg"
           alt=""
           width="25"
-          height="38"
+          height="32"
           decoding="async"
           class="h-[38px] w-auto"
         />
@@ -60,12 +73,14 @@ const Glyph =
   <!--
     The drag handle is a real button so keyboard users can reorder with the
     arrow keys; the desktop script moves the item and announces the new
-    position.
+    position. It only exists in the reorderable Archive grid.
   -->
-  <button
-    type="button"
-    class="absolute right-0 top-0 grid size-[18px] touch-none place-items-center border-0 bg-transparent p-0 text-xs leading-none opacity-0 group-hover/icon:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-black [@media(hover:none)]:opacity-70"
-    data-sortable-handle
-    aria-label={`Reorder ${label}`}
-  >⠿</button>
+  {sortable && (
+    <button
+      type="button"
+      class="absolute right-0 top-0 grid size-[18px] touch-none place-items-center border-0 bg-transparent p-0 text-xs leading-none opacity-0 group-hover/icon:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-black [@media(hover:none)]:opacity-70"
+      data-sortable-handle
+      aria-label={`Reorder ${label}`}
+    >⠿</button>
+  )}
 </li>
