@@ -84,6 +84,9 @@ const windowId = entryId ? `${node.id}-${entryId}` : node.id;
     <Window
       id={windowId}
       title={title}
+      app={node.id}
+      url={entryId ? `${url}${entryId}/` : url}
+      view={node.view}
       open={true}
       width={node.size.width}
       height={node.size.height}

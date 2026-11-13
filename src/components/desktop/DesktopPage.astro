@@ -21,6 +21,9 @@ interface WindowSpec {
   width: number;
   height: number;
   focused?: boolean;
+  app?: string;
+  url?: string;
+  view?: string;
 }
 
 interface Props {
@@ -53,6 +56,9 @@ const icons = tree.children.filter((node) => node.kind !== "link" && node.onDesk
       <Window
         id={win.key}
         title={win.title}
+        app={win.app ?? win.node.id}
+        url={win.url}
+        view={win.view ?? win.node.view}
         open={true}
         x={win.x}
         y={win.y}

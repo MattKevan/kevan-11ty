@@ -1,5 +1,5 @@
 ---
-import { Square, X } from "@lucide/astro";
+import { Menu, Square, X } from "@lucide/astro";
 
 interface Props {
   /** Stable id used by links (`data-open-window`) and the window manager. */
@@ -13,6 +13,10 @@ interface Props {
   y?: number;
   width?: number;
   height?: number;
+  /** Tree node id, canonical URL and view name for the manager. */
+  app?: string;
+  url?: string;
+  view?: string;
   class?: string;
 }
 
@@ -25,6 +29,9 @@ const {
   y = 64,
   width = 640,
   height = 440,
+  app,
+  url,
+  view,
   class: className,
 } = Astro.props;
 
@@ -33,21 +40,11 @@ const titleId = `window-${id}-title`;
 
 // One place for each chrome variant, all Tailwind.
 const chromeStyles = {
-  mac: {
-    bar: "bg-white text-black",
-    title: "justify-center",
-  },
-  next: {
-    bar: "bg-neutral-800 text-neutral-50",
-    title: "justify-start pl-1",
-  },
-  be: {
-    bar: "bg-neutral-200 text-black",
-    title: "justify-center self-stretch bg-[#f2c200] px-3",
-  },
+  mac: { bar: "bg-white text-black", title: "justify-center" },
+  next: { bar: "bg-neutral-800 text-neutral-50", title: "justify-start pl-1" },
+  be: { bar: "bg-neutral-200 text-black", title: "justify-center self-stretch bg-[#f2c200] px-3" },
 }[chrome];
 ---
-
 <section
   id={`window-${id}`}
   class:list={[
@@ -58,6 +55,9 @@ const chromeStyles = {
   data-window
   data-window-id={id}
   data-window-title={title}
+  data-app={app}
+  data-url={url}
+  data-view={view}
   data-chrome={chrome}
   data-open={open ? "" : undefined}
   hidden={!open}
@@ -81,11 +81,13 @@ const chromeStyles = {
         <div class="flex flex-none gap-1">
           <button
             type="button"
-            class="grid size-[15px] place-items-center border border-current leading-none hover:bg-neutral-400/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+            class="grid size-6 place-items-center border-0 bg-transparent p-0 leading-none hover:bg-neutral-400/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
             data-window-close
             aria-label={`Close ${title}`}
           >
-            <X size={10} strokeWidth={2.5} aria-hidden="true" />
+            <span class="grid size-[15px] place-items-center border border-current">
+              <X size={10} strokeWidth={2.5} aria-hidden="true" />
+            </span>
           </button>
         </div>
 
@@ -102,19 +104,43 @@ const chromeStyles = {
         <div class="flex flex-none gap-1">
           <button
             type="button"
-            class="grid size-[15px] place-items-center border border-current leading-none hover:bg-neutral-400/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+            class="grid size-6 place-items-center border-0 bg-transparent p-0 leading-none hover:bg-neutral-400/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
             data-window-maximize
             aria-label={`Zoom ${title}`}
           >
-            <Square size={7} strokeWidth={2.5} aria-hidden="true" />
+            <span class="grid size-[15px] place-items-center border border-current">
+              <Square size={7} strokeWidth={2.5} aria-hidden="true" />
+            </span>
+          </button>
+          <button
+            type="button"
+            class="grid size-6 place-items-center border-0 bg-transparent p-0 leading-none hover:bg-neutral-400/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+            data-window-menu
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-label={`Window menu for ${title}`}
+          >
+            <Menu size={12} strokeWidth={2.5} aria-hidden="true" />
           </button>
         </div>
       </>
     )}
   </header>
 
-  <div class="min-h-0 flex-1 overflow-auto bg-white p-3.5 text-sm leading-relaxed">
+  <div class="relative min-h-0 flex-1 overflow-auto bg-white p-3.5 text-sm leading-relaxed">
     <slot />
+  </div>
+
+  <div
+    class="absolute right-1 top-[32px] z-20 hidden w-40 border border-black bg-white text-xs shadow-[3px_3px_0_0_black]"
+    data-window-menu-panel
+    role="menu"
+    aria-label={`${title} window menu`}
+  >
+    <button type="button" class="block w-full px-3 py-2 text-left hover:bg-black hover:text-white focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-black" role="menuitem" data-window-action="move">Move with arrow keys</button>
+    <button type="button" class="block w-full px-3 py-2 text-left hover:bg-black hover:text-white focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-black" role="menuitem" data-window-action="resize">Resize with arrow keys</button>
+    <button type="button" class="block w-full px-3 py-2 text-left hover:bg-black hover:text-white focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-black" role="menuitem" data-window-action="zoom">Zoom</button>
+    <button type="button" class="block w-full px-3 py-2 text-left hover:bg-black hover:text-white focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-black" role="menuitem" data-window-action="close">Close</button>
   </div>
 
   <span

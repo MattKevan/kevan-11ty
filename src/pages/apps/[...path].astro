@@ -91,6 +91,9 @@ const description = entry?.data.description || node.summary || "Art, design & co
       width: node.size.width,
       height: node.size.height,
       focused: true,
+      app: node.id,
+      url: entryId ? `${url}${entryId}/` : url,
+      view: node.view,
     },
   ]}
 />
