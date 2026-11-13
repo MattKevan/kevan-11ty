@@ -6,6 +6,7 @@ import {
   focusedRef,
   openWindow,
   reconcile,
+  zOrder,
 } from "../../src/desktop/stack";
 
 const win = (id: string) => ({ id, url: `/apps/${id}/`, title: id, view: "icons" });
@@ -56,4 +57,11 @@ test("reconcile reports what to open, close and focus", () => {
   expect(result.toOpen).toEqual([]);
   expect(result.toClose).toEqual(["a"]);
   expect(result.toFocus).toBe("b");
+});
+
+test("z-order puts the focused window last without reordering the stack", () => {
+  let state = openWindow(openWindow(emptyStack, win("a")), win("b"));
+  state = focusWindow(state, "a");
+  expect(zOrder(state)).toEqual(["b", "a"]);
+  expect(state.windows.map((w) => w.id)).toEqual(["a", "b"]);
 });

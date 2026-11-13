@@ -4,6 +4,7 @@ import {
   closeWindow as closeInStack,
   focusWindow as focusInStack,
   openWindow as openInStack,
+  zOrder,
   type StackState,
   type WindowRef,
 } from "../desktop/stack";
@@ -55,12 +56,32 @@ function initDesktop(desktop: HTMLElement) {
   };
 
   const paintZ = () => {
-    stack.windows.forEach((ref, index) => {
-      const win = wins.get(ref.id);
+    zOrder(stack).forEach((id, index) => {
+      const win = wins.get(id);
       if (!win) return;
       win.el.style.zIndex = String(10 + index);
-      win.el.toggleAttribute("data-active", ref.id === stack.focused);
+      win.el.toggleAttribute("data-active", id === stack.focused);
     });
+  };
+
+  // Desktop icons use click-to-select, click-again (or double-click) to open.
+  let selectedIcon: HTMLElement | null = null;
+
+  const clearSelection = () => {
+    if (!selectedIcon) return;
+    selectedIcon.classList.remove("is-selected");
+    selectedIcon.removeAttribute("aria-current");
+    selectedIcon = null;
+  };
+
+  const selectIcon = (icon: HTMLElement) => {
+    if (selectedIcon === icon) return;
+    clearSelection();
+    icon.classList.add("is-selected");
+    icon.setAttribute("aria-current", "true");
+    selectedIcon = icon;
+    const label = icon.querySelector(".os-icon-label")?.textContent?.trim() ?? "Icon";
+    announce(`${label} selected. Click again or press Enter to open.`);
   };
 
   const syncUrl = (mode: "push" | "replace") => {
@@ -313,6 +334,18 @@ function initDesktop(desktop: HTMLElement) {
 
   document.addEventListener("click", (event) => {
     const target = event.target as Element | null;
+    const icon = target?.closest<HTMLElement>("[data-selectable]");
+
+    if (!icon) clearSelection();
+
+    // A pointer click selects; a second click on the selected icon opens it.
+    // Keyboard activation (detail 0) opens straight away.
+    if (icon && event.detail !== 0 && selectedIcon !== icon) {
+      event.preventDefault();
+      selectIcon(icon);
+      return;
+    }
+
     const link = target?.closest<HTMLAnchorElement>("a[href]");
     if (!link) return;
 

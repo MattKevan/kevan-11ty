@@ -49,3 +49,14 @@ export function reconcile(current: StackState, next: StackState) {
     toFocus: next.focused,
   };
 }
+
+/**
+ * Paint order: the focused window is last (on top), everything else keeps its
+ * open order. The stack itself is not reordered, so Back still closes the most
+ * recently opened window.
+ */
+export function zOrder(state: StackState): string[] {
+  const rest = state.windows.filter((win) => win.id !== state.focused).map((win) => win.id);
+  const focused = state.windows.find((win) => win.id === state.focused);
+  return focused ? [...rest, focused.id] : rest;
+}
