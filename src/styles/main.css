@@ -115,11 +115,6 @@
     opacity: 0;
   }
 
-  .htmx-request .loader,
-  .htmx-request.loader {
-    opacity: 1;
-  }
-
   .scroller {
     transition: background-position 100ms linear;
   }

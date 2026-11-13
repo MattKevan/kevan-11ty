@@ -10,6 +10,7 @@ interface Props {
   image?: unknown;
   tags?: unknown;
   type?: string;
+  canonical?: string;
 }
 
 const {
@@ -17,6 +18,7 @@ const {
   description = "Art, design & code.",
   image,
   type = "website",
+  canonical,
 } = Astro.props;
 const currentPath = Astro.url.pathname;
 ---
@@ -24,7 +26,7 @@ const currentPath = Astro.url.pathname;
 <!doctype html>
 <html lang="en" class="classic-mono-scrollbars">
   <head>
-    <SeoHead title={title} description={description} image={image} type={type} />
+    <SeoHead title={title} description={description} image={image} type={type} canonical={canonical} />
   </head>
   <body class="min-h-screen bg-white text-black @container">
     <main class="pb-24">
@@ -32,7 +34,6 @@ const currentPath = Astro.url.pathname;
     </main>
     <SiteFooter />
     <SiteHeader currentPath={currentPath} />
-    <script is:inline src="https://unpkg.com/htmx.org@1.9.10"></script>
     <script is:inline data-goatcounter="https://unltddreamco.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 
   </body>

@@ -3,12 +3,16 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import tree from "../desktop/tree";
 import { flattenTree, nodeUrl } from "../desktop/urls";
 
-// The desktop UI moved to /apps/. This page exists so old /desktop and
-// /desktop?window=<id> links still land somewhere sensible without an edge
-// function: the id map is generated from the tree and applied client-side.
+// The desktop UI lives at /apps/. This page keeps old /desktop and
+// /desktop?window=<id> links working without an edge function: the id map is
+// generated from the tree and applied client-side.
 const routes = flattenTree(tree)
   .filter((visit) => visit.node.kind !== "link")
-  .map((visit) => ({ id: visit.node.id, url: nodeUrl(tree, visit.node) }));
+  .map((visit) => ({
+    id: visit.node.id,
+    title: visit.node.title,
+    url: nodeUrl(tree, visit.node),
+  }));
 
 const aliases: Record<string, string> = {
   disk: "/apps/",
@@ -21,15 +25,18 @@ const map = Object.fromEntries([
   ...Object.entries(aliases),
 ]);
 
-const links = [...new Set(Object.values(map))];
+const links = [...new Map(routes.map((route) => [route.url, route.title])).entries()];
 ---
-<BaseLayout title="Desktop" description="The desktop has moved.">
+<BaseLayout title="Desktop" description="The desktop has moved." canonical="https://kevan.tv/">
   <section class="mx-auto max-w-3xl px-6 py-24">
     <h1 class="mb-4 text-3xl font-bold">Desktop</h1>
     <p class="mb-6">The desktop now lives in <a class="underline" href="/apps/">Matt HD</a>. Choose where to go:</p>
     <ul class="list-disc space-y-1 pl-6">
-      {links.map((href) => <li><a class="underline" href={href}>{href}</a></li>)}
+      {links.map(([href, title]) => <li><a class="underline" href={href}>{title}</a></li>)}
     </ul>
   </section>
-  <script is:inline define:vars={{ map }} set:html={`const map = ${JSON.stringify(map)}; const id = new URLSearchParams(location.search).get("window"); if (id && map[id]) location.replace(map[id]);`} />
+  <script
+    is:inline
+    set:html={`const map = ${JSON.stringify(map)}; const id = new URLSearchParams(location.search).get("window"); if (id && map[id]) location.replace(map[id]);`}
+  />
 </BaseLayout>

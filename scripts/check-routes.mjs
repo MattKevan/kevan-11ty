@@ -26,6 +26,8 @@ for (const url of urls) {
   if (!/<link rel="canonical" href="[^"]+"/.test(html)) fail(url, "missing canonical");
   if (/rel="canonical" href="[^"]*\?/.test(html)) fail(url, "canonical has a query string");
   if (!html.includes("<main")) fail(url, "missing main");
+  const segments = pathname.split("/").filter(Boolean);
+  if (segments.length >= 3 && !html.includes("prose")) fail(url, "entry has no body");
 
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
   if (canonical && canonical !== url) fail(url, `canonical points at ${canonical}`);
@@ -53,9 +55,14 @@ const redirects = readFileSync("dist/_redirects", "utf8")
   .filter((line) => line && !line.startsWith("#"))
   .map((line) => line.split(/\s+/));
 
-const sources = new Set(redirects.map(([from]) => from.replace(/\*$/, "")));
+const exactSources = new Set(redirects.filter(([from]) => !from.endsWith("*")).map(([from]) => from));
+const wildcardSources = redirects
+  .filter(([from]) => from.endsWith("*"))
+  .map(([from]) => from.slice(0, -1));
 for (const [from, to] of redirects) {
-  if (sources.has(to)) fail(from, `redirect chain to ${to}`);
+  if (exactSources.has(to) || wildcardSources.some((prefix) => to.startsWith(prefix))) {
+    fail(from, `redirect chain to ${to}`);
+  }
   if (to.includes(":splat") || to === "/") continue;
   if (!existsSync(fileFor(to))) fail(from, `target ${to} is not built`);
 }

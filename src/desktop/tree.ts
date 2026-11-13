@@ -43,18 +43,6 @@ const tree = defineDesktop([
         view: "icons",
         summary: "Personal art and experiments.",
       }),
-      folder("tools", {
-        title: "Tools", order: 6,
-        icon: "folder",
-        children: [
-          app("octanaut", {
-            title: "Octanaut", order: 1,
-            icon: "app",
-            embed: "/octanaut/",
-            minWidth: 1024,
-          }),
-        ],
-      }),
     ],
   }),
 ]);

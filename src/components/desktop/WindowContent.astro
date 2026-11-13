@@ -4,6 +4,7 @@ import ListView from "../../desktop/views/list.astro";
 import ReaderView from "../../desktop/views/reader.astro";
 import PageView from "../../desktop/views/page.astro";
 import EmbedView from "../../desktop/views/embed.astro";
+import ContentBody from "../ContentBody.astro";
 
 interface Props {
   node: any;
@@ -13,8 +14,9 @@ interface Props {
   body?: string;
   format?: "markdown" | "html";
   crumbs?: Array<{ title: string; url: string }>;
+  entry?: any;
 }
-const { node, items = [], entries = [], latest, body = "", format = "markdown", crumbs = [] } = Astro.props;
+const { node, items = [], entries = [], latest, body = "", format = "markdown", crumbs = [], entry } = Astro.props;
 ---
 {crumbs.length > 1 && (
   <nav class="mb-3 text-xs" aria-label="Breadcrumb">
@@ -33,9 +35,17 @@ const { node, items = [], entries = [], latest, body = "", format = "markdown", 
   </nav>
 )}
 
+{entry ? (
+  <article>
+    <ContentBody body={body} bodyFormat={format} class="!px-0 !py-0" />
+  </article>
+) : (
+  <>
 {node.kind === "folder" && <IconsView items={items} label={node.title} />}
 {node.kind === "collection" && node.view === "icons" && <IconsView items={items} label={node.title} />}
 {node.kind === "collection" && node.view === "list" && <ListView items={entries} label={node.title} />}
 {node.kind === "collection" && node.view === "reader" && <ReaderView items={entries} label={node.title} latest={latest} />}
 {node.kind === "app" && node.view === "page" && <PageView body={body} format={format} />}
 {node.kind === "app" && node.view === "embed" && <EmbedView title={node.title} src={node.embed} minWidth={node.minWidth} />}
+  </>
+)}

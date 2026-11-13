@@ -2,13 +2,14 @@
   "name": "kevan-tv",
   "version": "2.0.0",
   "private": true,
-  "description": "Kevan.tv — art, design and code",
+  "description": "Kevan.tv \u2014 art, design and code",
   "scripts": {
     "dev": "astro dev --host localhost --port 4322 --strictPort",
     "build": "astro build",
     "preview": "astro preview --host 0.0.0.0",
-    "test": "vitest run",
-    "test:watch": "vitest"
+    "test": "npm run lint:content && vitest run",
+    "test:watch": "vitest",
+    "lint:content": "node scripts/migrate-content.mjs"
   },
   "dependencies": {
     "@data-slot/dropdown-menu": "^1.1.2",

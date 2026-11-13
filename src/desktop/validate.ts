@@ -62,6 +62,10 @@ export function validateTree(
     }
     if (path) paths.add(path);
 
+    if (!SLUG.test(node.id)) {
+      problems.push(problem("invalid-slug", node.id, `${node.id} has an invalid id`));
+    }
+
     const segments = [node.path, ...ancestry];
     for (const segment of segments) {
       if (!segment) continue;

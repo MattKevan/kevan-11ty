@@ -14,6 +14,7 @@ const legacy: Rule[] = [
   { from: "/work/", to: "/apps/work/", status: 301 },
   { from: "/projects/", to: "/apps/projects/", status: 301 },
   { from: "/artwork/", to: "/apps/artwork/", status: 301 },
+  { from: "/about/", to: "/apps/about/", status: 301 },
   { from: "/bbc/", to: "/", status: 301 },
   { from: "/bbc/*", to: "/", status: 301 },
   {
@@ -33,11 +34,23 @@ const legacy: Rule[] = [
   },
 ];
 
-/** Fail when a redirect target is itself a redirect source. */
+/** Fail when a redirect target is itself, or could be, a redirect source. */
 export function assertNoChains(rules: Rule[]): void {
-  const sources = new Set(rules.map((rule) => rule.from.replace(/\*$/, "")));
+  const exact = new Set(rules.filter((rule) => !rule.from.endsWith("*")).map((rule) => rule.from));
+  const prefixes = rules
+    .filter((rule) => rule.from.endsWith("*"))
+    .map((rule) => rule.from.slice(0, -1));
+
+  const overlaps = (a: string, b: string) => a.startsWith(b) || b.startsWith(a);
+
   for (const rule of rules) {
-    if (sources.has(rule.to)) {
+    const targetPrefix = rule.to.includes(":splat") ? rule.to.slice(0, rule.to.indexOf(":splat")) : null;
+    const isSource = targetPrefix
+      ? [...exact].some((source) => source.startsWith(targetPrefix)) ||
+        prefixes.some((prefix) => overlaps(prefix, targetPrefix))
+      : exact.has(rule.to) || prefixes.some((prefix) => rule.to.startsWith(prefix));
+
+    if (isSource) {
       throw new Error(`Redirect chain: ${rule.from} → ${rule.to} is also a redirect source`);
     }
   }

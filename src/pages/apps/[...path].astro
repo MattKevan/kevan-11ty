@@ -68,7 +68,10 @@ const folderItems =
 
 const items = node.kind === "folder" ? folderItems : entryItems;
 const page = node.kind === "app" && node.content ? await getEntry("pages", node.content) : undefined;
-const body = page ? pageBody({ body: page.body, data: page.data }) : { body: "", format: "markdown" as const };
+const contentEntry = entry ?? page;
+const body = contentEntry
+  ? pageBody({ body: contentEntry.body, data: contentEntry.data })
+  : { body: "", format: "markdown" as const };
 
 const title = entry?.data.title ?? node.title;
 const description =
@@ -94,9 +97,10 @@ const breadcrumbs = {
       node={node}
       items={items}
       entries={entryItems}
-      latest={latest ? entryItems.find((item: any) => item.title === latest.data.title) : undefined}
+      latest={latest ? entryItems.find((item: any) => item.id === `${node.id}-${latest.id}`) : undefined}
       body={body.body}
       format={body.format}
+      entry={entry}
       crumbs={crumbs}
     />
   </div>

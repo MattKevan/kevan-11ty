@@ -23,7 +23,7 @@ const heroImage = featuredArticle?.data.banner ?? featuredArticle?.data.image;
 <BaseLayout title={intro.title ?? "Matt Kevan"} description={intro.description ?? "Art, design & code."}>
   <h1 class="sr-only">{intro.title ?? "Matt Kevan"} — Art, design & code</h1>
   <div class="mb-12 border-b border-black bg-left-top" style="background-image:url('/images/patterns/16.svg')">
-    {featuredArticle && <a href={`/articles/${featuredArticle.slug}/`} class="block border-y border-black">
+    {featuredArticle && <a href={`/apps/news/${featuredArticle.id}/`} class="block border-y border-black">
       <div class="relative overflow-hidden border-y border-black bg-cover bg-center py-24">
         {heroImage && <img src={imageUrl(heroImage)} alt={featuredArticle.data.title ?? ""} class="absolute inset-0 h-full w-full object-cover" width="1920" height="1080" fetchpriority="high" />}
         <div class="relative mx-auto max-w-6xl px-6">
@@ -44,7 +44,7 @@ const heroImage = featuredArticle?.data.banner ?? featuredArticle?.data.image;
     <div class="mb-12 h-8 border-b border-black bg-left-top" style="background-image:url('/images/patterns/16.svg')"></div>
 
     <section class="mx-auto mb-14 max-w-3xl px-6" aria-labelledby="articles-heading">
-      <h2 id="articles-heading" class="mb-3 text-xl font-bold"><a href="/articles/" class="hover:underline">Articles</a></h2>
+      <h2 id="articles-heading" class="mb-3 text-xl font-bold"><a href="/apps/news/" class="hover:underline">Articles</a></h2>
       <div class="grid gap-6 lg:gap-12">
         {recentArticles.map((entry) => <ContentCard entry={entry} collection="articles" />)}
       </div>
@@ -52,14 +52,14 @@ const heroImage = featuredArticle?.data.banner ?? featuredArticle?.data.image;
   </div>
 
   <section class="mx-auto max-w-6xl px-6" aria-labelledby="projects-heading">
-    <h2 id="projects-heading" class="mb-3 text-xl font-bold"><a href="/projects/" class="hover:underline">Projects</a></h2>
+    <h2 id="projects-heading" class="mb-3 text-xl font-bold"><a href="/apps/projects/" class="hover:underline">Projects</a></h2>
   </section>
   <div class="mx-auto grid max-w-6xl gap-6 px-6 lg:grid-cols-2 lg:gap-12">
     {featuredProjectCards.map((entry) => <ContentCard entry={entry} collection="projects" />)}
   </div>
 
   <section class="mt-14 border-y border-black bg-left-top py-12" style="background-image:url('/images/patterns/16.svg')" aria-labelledby="artwork-heading">
-    <div class="mx-auto max-w-3xl px-6"><h2 id="artwork-heading" class="mb-3 text-xl font-bold"><a href="/artwork/" class="hover:underline">Artwork</a></h2></div>
+    <div class="mx-auto max-w-3xl px-6"><h2 id="artwork-heading" class="mb-3 text-xl font-bold"><a href="/apps/artwork/" class="hover:underline">Artwork</a></h2></div>
     <div class="mx-auto grid max-w-3xl gap-6 px-6 lg:gap-12">
       {artwork.slice(0, 3).map((entry) => <ContentCard entry={entry} collection="artwork" />)}
     </div>
