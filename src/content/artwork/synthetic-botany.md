@@ -10,6 +10,7 @@ categories:
 - StyleGAN
 width: full
 layout: post
+body_format: html
 ---
 
 <p>Synthetic Botany is a <a href="/articles/2021-12-17-training-stylegan-with-a-custom-dataset/">StyleGAN model I made</a> that creates new illustrations of plants in the style of acclaimed artists and explorers like Pierre Joseph Redouté and Mary Vaux Walcott.</p>

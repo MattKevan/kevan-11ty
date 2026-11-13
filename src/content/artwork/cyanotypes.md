@@ -12,6 +12,7 @@ categories:
 - Photography
 text: >
 
+body_format: html
 ---
 <div class="content-col">
     <p><a href="https://en.wikipedia.org/wiki/Cyanography">Cyanography</a> is one of the earliest photographic print processes, invented in 1842 by Sir John Herschel. It was used later that year by <a href="https://en.wikipedia.org/wiki/Anna_Atkins">Anna Atkins</a> to create the first photographic book.</p>

@@ -10,6 +10,7 @@ tags:
 layout: wide-post
 weight: 1
 
+body_format: html
 ---
 <div class="content-col">
 

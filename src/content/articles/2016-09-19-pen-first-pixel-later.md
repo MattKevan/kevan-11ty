@@ -37,11 +37,11 @@ There’s a possibly apocryphal story of a product designer back in the 50s who 
 
 Here’s a sketch I did, not more than a scribble. It only took seconds, but it was really useful to explain how columns respond at different breakpoints.
 
-![]({{ site.baseurl }}/forestryio/images/Screen Shot 2016-01-20 at 16.46.18.png)
+![](/forestryio/images/Screen Shot 2016-01-20 at 16.46.18.png)
 
 Here’s another one. I put more effort into this, knocked out the background and everything. But the principle is the same: it didn’t take more than a few minutes, it’s a bit wobbly, and explains itself clearly.
 
-![Detailed wireframe sketch]({{ site.baseurl }}/forestryio/images/fact-cards.jpg)
+![Detailed wireframe sketch](/forestryio/images/fact-cards.jpg)
 
 ## What sketching is not
 

@@ -9,6 +9,7 @@ tags:
 categories: 
 - StyleGAN
 layout: post
+body_format: html
 ---
 
 <p>This is an image generation model that creates previously undiscovered bird species paired with a text generation model that creates new bird names.</p>

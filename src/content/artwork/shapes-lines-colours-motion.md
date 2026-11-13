@@ -10,6 +10,7 @@ categories:
 - Motion design
 layout: wide-post
 
+body_format: html
 ---
 
 <div class="content-col">
@@ -20,8 +21,20 @@ layout: wide-post
     <dotlottie-player src="/images/lottie/slc2.json" background="#FFFFFF" speed="1" style="width: 100%; height: 100%" direction="1" mode="normal" loop autoplay></dotlottie-player>
     <dotlottie-player src="/images/lottie/slc3.json" background="#FFFFFF" speed="1" style="width: 100%; height: 100%" direction="1" mode="normal" loop autoplay></dotlottie-player>
 
-    {% assign i = 0 %}
-{% for i in (4..19) %}
-<img src="https://res.cloudinary.com/dhcgic4ld/image/upload/c_scale,w_500/v1705491045/slc4/{{i}}.gif">
-{% endfor %}
+    <img src="https://res.cloudinary.com/dhcgic4ld/image/upload/c_scale,w_500/v1705491045/slc4/4.gif">
+<img src="https://res.cloudinary.com/dhcgic4ld/image/upload/c_scale,w_500/v1705491045/slc4/5.gif">
+<img src="https://res.cloudinary.com/dhcgic4ld/image/upload/c_scale,w_500/v1705491045/slc4/6.gif">
+<img src="https://res.cloudinary.com/dhcgic4ld/image/upload/c_scale,w_500/v1705491045/slc4/7.gif">
+<img src="https://res.cloudinary.com/dhcgic4ld/image/upload/c_scale,w_500/v1705491045/slc4/8.gif">
+<img src="https://res.cloudinary.com/dhcgic4ld/image/upload/c_scale,w_500/v1705491045/slc4/9.gif">
+<img src="https://res.cloudinary.com/dhcgic4ld/image/upload/c_scale,w_500/v1705491045/slc4/10.gif">
+<img src="https://res.cloudinary.com/dhcgic4ld/image/upload/c_scale,w_500/v1705491045/slc4/11.gif">
+<img src="https://res.cloudinary.com/dhcgic4ld/image/upload/c_scale,w_500/v1705491045/slc4/12.gif">
+<img src="https://res.cloudinary.com/dhcgic4ld/image/upload/c_scale,w_500/v1705491045/slc4/13.gif">
+<img src="https://res.cloudinary.com/dhcgic4ld/image/upload/c_scale,w_500/v1705491045/slc4/14.gif">
+<img src="https://res.cloudinary.com/dhcgic4ld/image/upload/c_scale,w_500/v1705491045/slc4/15.gif">
+<img src="https://res.cloudinary.com/dhcgic4ld/image/upload/c_scale,w_500/v1705491045/slc4/16.gif">
+<img src="https://res.cloudinary.com/dhcgic4ld/image/upload/c_scale,w_500/v1705491045/slc4/17.gif">
+<img src="https://res.cloudinary.com/dhcgic4ld/image/upload/c_scale,w_500/v1705491045/slc4/18.gif">
+<img src="https://res.cloudinary.com/dhcgic4ld/image/upload/c_scale,w_500/v1705491045/slc4/19.gif">
 </div>

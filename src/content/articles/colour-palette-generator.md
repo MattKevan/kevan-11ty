@@ -10,6 +10,7 @@ author: Matt Kevan
 title: Colour palette generator
 tags:
   - Article
+body_format: html
 ---
 <div class="border border-[#000] grid grid-cols-1 items-start lg:grid-cols-3">
   <div class="grid grid-cols-1 gap-4 lg:col-span-2 p-6 h-full border-b lg:border-b-0 lg:border-r border-[#000] "  style="background-image: url('/images/patterns/19.svg');">

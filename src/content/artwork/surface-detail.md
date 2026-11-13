@@ -10,6 +10,7 @@ categories:
 - Drawing
 layout: wide-post
     
+body_format: html
 ---
 
 <div class="content-col">
