@@ -72,7 +72,7 @@ const body = page ? pageBody({ body: page.body, data: page.data }) : { body: "",
 
 const title = entry?.data.title ?? node.title;
 const description =
-  entry?.data.description ?? node.summary ?? "Art, design & code.";
+  entry?.data.description || node.summary || "Art, design & code.";
 const image = entry?.data.image ?? entry?.data.banner;
 const canonical = new URL(url, Astro.site).href;
 
