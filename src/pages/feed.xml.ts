@@ -6,7 +6,7 @@ export async function GET() {
   const articles = byDateDescending(entries);
   const items = articles
     .map((article) => {
-      const url = new URL(`/articles/${article.id}/`, "https://kevan.tv").href;
+      const url = new URL(`/apps/news/${article.id}/`, "https://kevan.tv").href;
       const title = escapeXml(String(article.data.title ?? ""));
       const description = escapeXml(String(article.data.description ?? ""));
       const date = new Date(article.data.date ?? Date.now()).toUTCString();

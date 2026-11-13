@@ -1,5 +1,6 @@
 import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
+import redirects from "./src/integrations/redirects";
 
 export default defineConfig({
   site: "https://kevan.tv",
@@ -8,6 +9,7 @@ export default defineConfig({
   build: {
     format: "directory",
   },
+  integrations: [redirects()],
   vite: {
     plugins: [tailwindcss()],
   },
