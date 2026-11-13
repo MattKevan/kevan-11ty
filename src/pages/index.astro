@@ -1,67 +1,71 @@
 ---
-import { getCollection, getEntry } from "astro:content";
-import BaseLayout from "../layouts/BaseLayout.astro";
-import ContentCard from "../components/ContentCard.astro";
-import { byDateDescending, imageUrl, isFeatured } from "../lib/content";
+import { getCollection } from "astro:content";
+import DesktopPage from "../components/desktop/DesktopPage.astro";
+import tree from "../desktop/tree";
+import { entryUrl, nodeUrl } from "../desktop/urls";
+import { pageBody } from "../lib/content";
 
-const [rawArticles, rawProjects, rawArtwork, home] = await Promise.all([
-  getCollection("articles"),
-  getCollection("projects"),
-  getCollection("artwork"),
-  getEntry("pages", "home"),
-]);
-const articles = byDateDescending(rawArticles);
-const projects = byDateDescending(rawProjects).filter((item) => isFeatured(item.data.featured));
-const artwork = byDateDescending(rawArtwork);
-const featuredArticle = articles.find((item) => isFeatured(item.data.featured));
-const recentArticles = articles.filter((item) => item !== featuredArticle).slice(0, 4);
-const featuredProjectCards = projects;
-const intro = home?.data ?? { title: "Matt Kevan", description: "Art, design & code." };
-const heroImage = featuredArticle?.data.banner ?? featuredArticle?.data.image;
+const root = tree;
+const news = tree.children.find((node) => node.id === "news");
+
+const articles = news?.kind === "collection" ? await getCollection(news.source as any) : [];
+const sorted = [...articles].sort((a: any, b: any) => {
+  const left = a.data.date?.getTime?.() ?? 0;
+  const right = b.data.date?.getTime?.() ?? 0;
+  return right - left;
+});
+
+const articleItems = sorted.map((item: any) => ({
+  id: `news-${item.id}`,
+  title: item.data.title,
+  description: item.data.description,
+  date: item.data.date,
+  href: entryUrl(tree, news, item.id),
+}));
+
+const rootItems = root.children
+  .filter((node) => node.kind !== "link")
+  .map((node) => ({
+    id: node.id,
+    label: node.title,
+    href: nodeUrl(tree, node),
+    icon: node.icon,
+  }));
+
+const description = "A desktop-style index of Matt Kevan's work, articles and projects.";
 ---
-
-<BaseLayout title={intro.title ?? "Matt Kevan"} description={intro.description ?? "Art, design & code."}>
-  <h1 class="sr-only">{intro.title ?? "Matt Kevan"} — Art, design & code</h1>
-  <div class="mb-12 border-b border-black bg-left-top" style="background-image:url('/images/patterns/16.svg')">
-    {featuredArticle && <a href={`/apps/news/${featuredArticle.id}/`} class="block border-y border-black">
-      <div class="relative overflow-hidden border-y border-black bg-cover bg-center py-24">
-        {heroImage && <img src={imageUrl(heroImage)} alt={featuredArticle.data.title ?? ""} class="absolute inset-0 h-full w-full object-cover" width="1920" height="1080" fetchpriority="high" />}
-        <div class="relative mx-auto max-w-6xl px-6">
-          <div class="border border-black bg-white shadow-line md:w-1/2">
-            <div class="p-8">
-              <h2 class="mb-3 text-3xl font-bold hover:underline">{featuredArticle.data.title}</h2>
-              <p>{featuredArticle.data.description}</p>
-            </div>
-            <div class="flex border-t border-black">
-              <p class="border-r border-black p-5 text-xs">{featuredArticle.data.date ? new Date(featuredArticle.data.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "Featured article"}</p>
-              <p class="p-4 text-xs">{featuredArticle.data.categories ?? featuredArticle.data.tags}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </a>}
-
-    <div class="mb-12 h-8 border-b border-black bg-left-top" style="background-image:url('/images/patterns/16.svg')"></div>
-
-    <section class="mx-auto mb-14 max-w-3xl px-6" aria-labelledby="articles-heading">
-      <h2 id="articles-heading" class="mb-3 text-xl font-bold"><a href="/apps/news/" class="hover:underline">Articles</a></h2>
-      <div class="grid gap-6 lg:gap-12">
-        {recentArticles.map((entry) => <ContentCard entry={entry} collection="articles" />)}
-      </div>
-    </section>
-  </div>
-
-  <section class="mx-auto max-w-6xl px-6" aria-labelledby="projects-heading">
-    <h2 id="projects-heading" class="mb-3 text-xl font-bold"><a href="/apps/projects/" class="hover:underline">Projects</a></h2>
-  </section>
-  <div class="mx-auto grid max-w-6xl gap-6 px-6 lg:grid-cols-2 lg:gap-12">
-    {featuredProjectCards.map((entry) => <ContentCard entry={entry} collection="projects" />)}
-  </div>
-
-  <section class="mt-14 border-y border-black bg-left-top py-12" style="background-image:url('/images/patterns/16.svg')" aria-labelledby="artwork-heading">
-    <div class="mx-auto max-w-3xl px-6"><h2 id="artwork-heading" class="mb-3 text-xl font-bold"><a href="/apps/artwork/" class="hover:underline">Artwork</a></h2></div>
-    <div class="mx-auto grid max-w-3xl gap-6 px-6 lg:gap-12">
-      {artwork.slice(0, 3).map((entry) => <ContentCard entry={entry} collection="artwork" />)}
-    </div>
-  </section>
-</BaseLayout>
+<DesktopPage
+  title="Matt Kevan"
+  description={description}
+  h1="Matt Kevan — art, design and code"
+  windows={[
+    {
+      key: "disk",
+      title: "Matt HD",
+      node: root,
+      items: rootItems,
+      entries: [],
+      body: "",
+      format: "markdown",
+      x: 96,
+      y: 56,
+      width: 720,
+      height: 480,
+    },
+    {
+      key: "news",
+      title: "News",
+      node: news,
+      items: articleItems,
+      entries: articleItems,
+      latest: articleItems[0],
+      body: "",
+      format: "markdown",
+      x: 220,
+      y: 150,
+      width: 560,
+      height: 420,
+      focused: true,
+    },
+  ]}
+/>

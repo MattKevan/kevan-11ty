@@ -37,6 +37,6 @@ const links = [...new Map(routes.map((route) => [route.url, route.title])).entri
   </section>
   <script
     is:inline
-    set:html={`const map = ${JSON.stringify(map)}; const id = new URLSearchParams(location.search).get("window"); if (id && map[id]) location.replace(map[id]);`}
+    set:html={`const map = ${JSON.stringify(map)}; const id = new URLSearchParams(location.search).get("window"); if (id && map[id]) location.replace(map[id]); else if (!id) location.replace("/");`}
   />
 </BaseLayout>

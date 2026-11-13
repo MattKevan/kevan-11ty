@@ -1,0 +1,81 @@
+---
+import DesktopLayout from "../../layouts/DesktopLayout.astro";
+import Window from "./Window.astro";
+import WindowContent from "./WindowContent.astro";
+import DesktopIcon from "./DesktopIcon.astro";
+import tree from "../../desktop/tree";
+import { nodeUrl } from "../../desktop/urls";
+
+interface WindowSpec {
+  key: string;
+  title: string;
+  node: any;
+  entry?: any;
+  items: any[];
+  entries: any[];
+  latest?: any;
+  body: string;
+  format: "markdown" | "html";
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  focused?: boolean;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  h1: string;
+  windows: WindowSpec[];
+}
+
+const { title, description, h1, windows } = Astro.props;
+const icons = tree.children.filter((node) => node.kind !== "link" && node.onDesktop);
+---
+<DesktopLayout title={title} description={description}>
+  <h1 class="sr-only">{h1}</h1>
+
+  <div class="absolute inset-0 overflow-hidden" data-desktop-surface>
+    <nav aria-label="Desktop">
+      <ul class="absolute right-4 top-4 m-0 grid max-h-[calc(100%-2rem)] list-none auto-cols-[96px] grid-flow-col grid-rows-[repeat(auto-fill,104px)] gap-1 p-0 max-[720px]:grid-flow-row max-[720px]:grid-cols-[repeat(auto-fill,80px)] max-[720px]:grid-rows-none">
+        {icons.map((node) => (
+          <li>
+            <DesktopIcon href={nodeUrl(tree, node)} window={node.id} label={node.title} icon={node.icon} />
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+
+  <div class="pointer-events-none absolute inset-0" data-window-host>
+    {windows.map((win) => (
+      <Window
+        id={win.key}
+        title={win.title}
+        open={true}
+        x={win.x}
+        y={win.y}
+        width={win.width}
+        height={win.height}
+      >
+        <WindowContent
+          node={win.node}
+          items={win.items}
+          entries={win.entries}
+          latest={win.latest}
+          body={win.body}
+          format={win.format}
+          entry={win.entry}
+          crumbs={[]}
+        />
+      </Window>
+    ))}
+  </div>
+
+  <div class="sr-only" role="status" aria-live="polite" data-window-announcer></div>
+
+  <noscript>
+    <p class="sr-only">Use the desktop icons to browse the site.</p>
+  </noscript>
+</DesktopLayout>

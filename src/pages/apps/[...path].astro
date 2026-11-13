@@ -1,7 +1,6 @@
 ---
 import { getCollection, getEntry } from "astro:content";
-import BaseLayout from "../../layouts/BaseLayout.astro";
-import WindowContent from "../../components/desktop/WindowContent.astro";
+import DesktopPage from "../../components/desktop/DesktopPage.astro";
 import tree from "../../desktop/tree";
 import { entryUrl, nodeRoutes, nodeUrl } from "../../desktop/urls";
 import { pageBody } from "../../lib/content";
@@ -32,7 +31,7 @@ export async function getStaticPaths() {
 }
 
 const { route, entryId } = Astro.props;
-const { node, url, crumbs } = route;
+const { node, url } = route;
 
 const collectionEntries =
   node.kind === "collection" ? await getCollection(node.source as any) : [];
@@ -42,10 +41,7 @@ const sortedEntries = [...collectionEntries].sort((a: any, b: any) => {
   return right - left;
 });
 
-const entry = entryId
-  ? await getEntry(node.source as any, entryId)
-  : undefined;
-
+const entry = entryId ? await getEntry(node.source as any, entryId) : undefined;
 const latest = sortedEntries[0];
 
 const entryItems = sortedEntries.map((item: any) => ({
@@ -56,7 +52,7 @@ const entryItems = sortedEntries.map((item: any) => ({
   href: entryUrl(tree, node, item.id),
 }));
 
-const folderItems =
+const items =
   node.kind === "folder"
     ? node.children.map((child: any) => ({
         id: child.id,
@@ -64,9 +60,8 @@ const folderItems =
         href: nodeUrl(tree, child),
         icon: child.icon,
       }))
-    : [];
+    : entryItems;
 
-const items = node.kind === "folder" ? folderItems : entryItems;
 const page = node.kind === "app" && node.content ? await getEntry("pages", node.content) : undefined;
 const contentEntry = entry ?? page;
 const body = contentEntry
@@ -74,35 +69,28 @@ const body = contentEntry
   : { body: "", format: "markdown" as const };
 
 const title = entry?.data.title ?? node.title;
-const description =
-  entry?.data.description || node.summary || "Art, design & code.";
-const image = entry?.data.image ?? entry?.data.banner;
-const canonical = new URL(url, Astro.site).href;
-
-const breadcrumbs = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: crumbs.map((crumb: any, index: number) => ({
-    "@type": "ListItem",
-    position: index + 1,
-    name: crumb.title,
-    item: new URL(crumb.url, Astro.site).href,
-  })),
-};
+const description = entry?.data.description || node.summary || "Art, design & code.";
 ---
-<BaseLayout title={title} description={description} image={image} type={entryId ? "article" : "website"}>
-  <div class="mx-auto max-w-6xl px-6 py-10">
-    <h1 class="mb-4 text-2xl font-bold lg:text-4xl">{title}</h1>
-    <WindowContent
-      node={node}
-      items={items}
-      entries={entryItems}
-      latest={latest ? entryItems.find((item: any) => item.id === `${node.id}-${latest.id}`) : undefined}
-      body={body.body}
-      format={body.format}
-      entry={entry}
-      crumbs={crumbs}
-    />
-  </div>
-  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbs)} />
-</BaseLayout>
+<DesktopPage
+  title={title}
+  description={description}
+  h1={title}
+  windows={[
+    {
+      key: entryId ? `${node.id}-${entryId}` : node.id,
+      title,
+      node,
+      entry,
+      items,
+      entries: entryItems,
+      latest: latest ? entryItems.find((item: any) => item.id === `${node.id}-${latest.id}`) : undefined,
+      body: body.body,
+      format: body.format,
+      x: 96,
+      y: 56,
+      width: node.size.width,
+      height: node.size.height,
+      focused: true,
+    },
+  ]}
+/>
