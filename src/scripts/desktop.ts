@@ -1,7 +1,12 @@
 import interact from "interactjs";
-import DragSelect from "dragselect";
-import { DragDropManager, KeyboardSensor } from "@dnd-kit/dom";
-import { Sortable } from "@dnd-kit/dom/sortable";
+import { shouldIntercept } from "./link-rules";
+import {
+  closeWindow as closeInStack,
+  focusWindow as focusInStack,
+  openWindow as openInStack,
+  type StackState,
+  type WindowRef,
+} from "../desktop/stack";
 
 type ManagedWindow = {
   el: HTMLElement;
@@ -9,21 +14,16 @@ type ManagedWindow = {
   y: number;
   w: number;
   h: number;
-  opener: HTMLElement | null;
   maximized: boolean;
   previous?: { x: number; y: number; w: number; h: number };
+  opener: HTMLElement | null;
+  keyMode: "move" | "resize" | null;
 };
 
-type OpenOptions = {
-  push?: boolean;
-  announce?: boolean;
-  opener?: HTMLElement | null;
-};
+const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(Math.max(value, min), max);
-
-let selection: DragSelect | null = null;
+const desktop = document.querySelector<HTMLElement>("[data-desktop]");
+if (desktop) initDesktop(desktop);
 
 function initDesktop(desktop: HTMLElement) {
   if (desktop.hasAttribute("data-desktop-ready")) return;
@@ -32,37 +32,20 @@ function initDesktop(desktop: HTMLElement) {
   const host = desktop.querySelector<HTMLElement>("[data-window-host]");
   if (!host) return;
 
-  initWindows(desktop, host);
-  initIconSorting(desktop);
-  initSelection(desktop);
-}
-
-function initWindows(desktop: HTMLElement, host: HTMLElement) {
   const wins = new Map<string, ManagedWindow>();
-  const announcer = document.querySelector<HTMLElement>(
-    "[data-window-announcer]",
-  );
-
-  desktop.querySelectorAll<HTMLElement>("[data-window]").forEach((el) => {
-    const id = el.dataset.windowId;
-    if (!id) return;
-
-    wins.set(id, {
-      el,
-      x: Number.parseFloat(el.style.left) || 0,
-      y: Number.parseFloat(el.style.top) || 0,
-      w: Number.parseFloat(el.style.width) || 640,
-      h: Number.parseFloat(el.style.height) || 440,
-      opener: null,
-      maximized: false,
-    });
-  });
-
-  let stack = Array.from(wins.keys());
+  const announcer = document.querySelector<HTMLElement>("[data-window-announcer]");
+  let stack: StackState = { windows: [], focused: null };
 
   const announce = (message: string) => {
     if (announcer) announcer.textContent = message;
   };
+
+  const refFor = (el: HTMLElement): WindowRef => ({
+    id: el.dataset.windowId ?? "",
+    url: el.dataset.url ?? window.location.pathname,
+    title: el.dataset.windowTitle ?? el.dataset.windowId ?? "Window",
+    view: el.dataset.view ?? "",
+  });
 
   const apply = (win: ManagedWindow) => {
     win.el.style.left = `${win.x}px`;
@@ -71,64 +54,67 @@ function initWindows(desktop: HTMLElement, host: HTMLElement) {
     win.el.style.height = `${win.h}px`;
   };
 
-  const focusWindow = (id: string) => {
-    stack = [...stack.filter((key) => key !== id), id];
-    stack.forEach((key, index) => {
-      const win = wins.get(key);
+  const paintZ = () => {
+    stack.windows.forEach((ref, index) => {
+      const win = wins.get(ref.id);
       if (!win) return;
       win.el.style.zIndex = String(10 + index);
-      win.el.toggleAttribute("data-active", key === id);
+      win.el.toggleAttribute("data-active", ref.id === stack.focused);
     });
   };
 
-  const windowUrl = (id: string | null) => {
-    const url = new URL(window.location.href);
-    if (id) url.searchParams.set("window", id);
-    else url.searchParams.delete("window");
-    return url;
+  const syncUrl = (mode: "push" | "replace") => {
+    const ref = stack.windows.find((item) => item.id === stack.focused);
+    const url = ref?.url ?? "/";
+    if (window.location.pathname === url) return;
+    const state = { windows: stack.windows, focused: stack.focused };
+    if (mode === "push") window.history.pushState(state, "", url);
+    else window.history.replaceState(state, "", url);
   };
 
-  const openWindow = (id: string, options: OpenOptions = {}) => {
+  const focusWindow = (id: string, mode: "push" | "replace" = "replace") => {
+    const win = wins.get(id);
+    if (!win) return;
+    stack = focusInStack(stack, id);
+    paintZ();
+    if (mode === "push") syncUrl("push");
+    else syncUrl("replace");
+  };
+
+  const openWindow = (id: string, opener?: HTMLElement | null) => {
     const win = wins.get(id);
     if (!win) return;
 
     const wasHidden = win.el.hidden;
+    const alreadyFocused = !wasHidden && stack.focused === id;
     win.el.hidden = false;
-    if (options.opener !== undefined) win.opener = options.opener;
-
-    // Opening a window is an action, not a selection; clear the marquee
-    // selection so the desktop does not stay highlighted behind the window.
-    selection?.setSelection([]);
-
-    focusWindow(id);
+    if (opener) win.opener = opener;
+    stack = openInStack(stack, refFor(win.el));
+    paintZ();
+    syncUrl(alreadyFocused ? "replace" : "push");
 
     if (wasHidden) {
       win.el.focus({ preventScroll: true });
-      if (options.announce !== false) {
-        announce(`${win.el.dataset.windowTitle ?? id} window opened`);
-      }
-    }
-
-    if (options.push !== false && window.location.search !== windowUrl(id).search) {
-      window.history.pushState({ window: id }, "", windowUrl(id));
+      announce(`${win.el.dataset.windowTitle ?? id} window opened`);
     }
   };
 
-  const closeWindow = (id: string, options: { url?: boolean } = {}) => {
+  const closeWindow = (id: string) => {
     const win = wins.get(id);
     if (!win || win.el.hidden) return;
 
     const hadFocus = win.el.contains(document.activeElement);
     win.el.hidden = true;
     win.el.removeAttribute("data-active");
+    stack = closeInStack(stack, id);
+    paintZ();
+    syncUrl("replace");
 
-    if (hadFocus) win.opener?.focus({ preventScroll: true });
-
-    const current = new URL(window.location.href).searchParams.get("window");
-    if (options.url !== false && current === id) {
-      window.history.replaceState({}, "", windowUrl(null));
+    if (hadFocus) {
+      const next = stack.focused ? wins.get(stack.focused) : null;
+      if (next) next.el.focus({ preventScroll: true });
+      else win.opener?.focus({ preventScroll: true });
     }
-
     announce(`${win.el.dataset.windowTitle ?? id} window closed`);
   };
 
@@ -141,6 +127,7 @@ function initWindows(desktop: HTMLElement, host: HTMLElement) {
       win.previous = undefined;
       win.maximized = false;
       win.el.removeAttribute("data-maximized");
+      announce(`${win.el.dataset.windowTitle ?? id} window restored`);
     } else {
       win.previous = { x: win.x, y: win.y, w: win.w, h: win.h };
       win.x = 0;
@@ -149,15 +136,57 @@ function initWindows(desktop: HTMLElement, host: HTMLElement) {
       win.h = host.clientHeight;
       win.maximized = true;
       win.el.setAttribute("data-maximized", "");
+      announce(`${win.el.dataset.windowTitle ?? id} window zoomed`);
     }
 
     apply(win);
     focusWindow(id);
   };
 
-  wins.forEach((win, id) => {
-    const dragHandle = win.el.querySelector<HTMLElement>("[data-window-drag]");
+  const menuFor = (el: HTMLElement) => el.querySelector<HTMLElement>("[data-window-menu-panel]");
+  const menuButtonFor = (el: HTMLElement) => el.querySelector<HTMLElement>("[data-window-menu]");
 
+  const closeMenus = (except?: HTMLElement) => {
+    document.querySelectorAll<HTMLElement>("[data-window-menu-panel]").forEach((panel) => {
+      if (panel === except) return;
+      panel.classList.add("hidden");
+      const win = panel.closest<HTMLElement>("[data-window]");
+      const button = win ? menuButtonFor(win) : null;
+      button?.setAttribute("aria-expanded", "false");
+    });
+  };
+
+  const setKeyMode = (id: string, mode: "move" | "resize" | null) => {
+    const win = wins.get(id);
+    if (!win) return;
+    win.keyMode = mode;
+    if (mode) {
+      win.el.focus({ preventScroll: true });
+      announce(
+        mode === "move"
+          ? "Move mode. Use the arrow keys to move the window, Escape to finish."
+          : "Resize mode. Use the arrow keys to resize the window, Escape to finish.",
+      );
+    }
+  };
+
+  const register = (el: HTMLElement) => {
+    const id = el.dataset.windowId;
+    if (!id || wins.has(id)) return;
+
+    const win: ManagedWindow = {
+      el,
+      x: Number.parseFloat(el.style.left) || 0,
+      y: Number.parseFloat(el.style.top) || 0,
+      w: Number.parseFloat(el.style.width) || 640,
+      h: Number.parseFloat(el.style.height) || 440,
+      maximized: false,
+      opener: null,
+      keyMode: null,
+    };
+    wins.set(id, win);
+
+    const dragHandle = el.querySelector<HTMLElement>("[data-window-drag]");
     if (dragHandle) {
       interact(dragHandle).draggable({
         ignoreFrom: "a, button, input, select, textarea",
@@ -165,23 +194,17 @@ function initWindows(desktop: HTMLElement, host: HTMLElement) {
           start: () => focusWindow(id),
           move: (event) => {
             if (win.maximized) return;
-            const maxX = Math.max(0, host.clientWidth - win.w);
-            const maxY = Math.max(0, host.clientHeight - win.h);
-            win.x = clamp(win.x + event.dx, 0, maxX);
-            win.y = clamp(win.y + event.dy, 0, maxY);
+            win.x = clamp(win.x + event.dx, 0, Math.max(0, host.clientWidth - win.w));
+            win.y = clamp(win.y + event.dy, 0, Math.max(0, host.clientHeight - win.h));
             apply(win);
           },
         },
       });
     }
 
-    interact(win.el).resizable({
+    interact(el).resizable({
       edges: { top: false, left: false, bottom: true, right: true },
-      modifiers: [
-        interact.modifiers.restrictSize({
-          min: { width: 280, height: 180 },
-        }),
-      ],
+      modifiers: [interact.modifiers.restrictSize({ min: { width: 280, height: 180 } })],
       listeners: {
         move: (event) => {
           if (win.maximized) return;
@@ -192,222 +215,176 @@ function initWindows(desktop: HTMLElement, host: HTMLElement) {
       },
     });
 
-    win.el.addEventListener("pointerdown", () => focusWindow(id), {
-      passive: true,
+    el.addEventListener("pointerdown", () => focusWindow(id), { passive: true });
+    el.addEventListener("focusin", () => focusWindow(id));
+
+    el.querySelectorAll<HTMLElement>("[data-window-close]").forEach((button) =>
+      button.addEventListener("click", () => closeWindow(id)),
+    );
+    el.querySelectorAll<HTMLElement>("[data-window-maximize]").forEach((button) =>
+      button.addEventListener("click", () => maximizeWindow(id)),
+    );
+
+    menuButtonFor(el)?.addEventListener("click", (event) => {
+      event.stopPropagation();
+      const panel = menuFor(el);
+      if (!panel) return;
+      const willOpen = panel.classList.contains("hidden");
+      closeMenus(panel);
+      panel.classList.toggle("hidden", !willOpen);
+      menuButtonFor(el)?.setAttribute("aria-expanded", String(willOpen));
+      if (willOpen) panel.querySelector<HTMLElement>("[data-window-action]")?.focus();
     });
-    win.el.addEventListener("focusin", () => focusWindow(id));
 
-    win.el
-      .querySelectorAll<HTMLElement>("[data-window-close]")
-      .forEach((button) =>
-        button.addEventListener("click", () => closeWindow(id)),
-      );
+    el.querySelectorAll<HTMLElement>("[data-window-action]").forEach((button) =>
+      button.addEventListener("click", () => {
+        const action = button.dataset.windowAction;
+        closeMenus();
+        if (action === "close") closeWindow(id);
+        else if (action === "zoom") maximizeWindow(id);
+        else if (action === "move" || action === "resize") setKeyMode(id, action);
+      }),
+    );
 
-    win.el
-      .querySelectorAll<HTMLElement>("[data-window-maximize]")
-      .forEach((button) =>
-        button.addEventListener("click", () => maximizeWindow(id)),
-      );
+    el.addEventListener("keydown", (event) => {
+      if (!win.keyMode) return;
+      if (event.key === "Escape" || event.key === "Enter") {
+        event.preventDefault();
+        event.stopPropagation();
+        win.keyMode = null;
+        announce("Finished.");
+        return;
+      }
 
-    if (win.el.hasAttribute("data-open")) {
-      openWindow(id, { push: false, announce: false });
+      const step = event.shiftKey ? 1 : 10;
+      const dx = event.key === "ArrowLeft" ? -step : event.key === "ArrowRight" ? step : 0;
+      const dy = event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0;
+      if (!dx && !dy) return;
+
+      event.preventDefault();
+      if (win.keyMode === "move") {
+        win.x = clamp(win.x + dx, 0, Math.max(0, host.clientWidth - win.w));
+        win.y = clamp(win.y + dy, 0, Math.max(0, host.clientHeight - win.h));
+        announce(`Moved to ${Math.round(win.x)}, ${Math.round(win.y)}.`);
+      } else {
+        win.w = Math.max(280, win.w + dx);
+        win.h = Math.max(180, win.h + dy);
+        announce(`Resized to ${Math.round(win.w)} by ${Math.round(win.h)}.`);
+      }
+      apply(win);
+    });
+
+    if (!el.hidden) {
+      stack = openInStack(stack, refFor(el));
     }
-  });
+  };
 
-  document.addEventListener("click", (event) => {
-    if (event.defaultPrevented || event.button !== 0) return;
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const fetchWindow = async (url: string, opener: HTMLElement | null) => {
+    const fragmentUrl = url.replace(/^\/apps\//, "/windows/");
+    const response = await fetch(fragmentUrl, { headers: { Accept: "text/html" } });
+    if (!response.ok) throw new Error(`Fragment ${fragmentUrl} returned ${response.status}`);
 
-    const target = event.target as Element | null;
-    const link = target?.closest<HTMLAnchorElement>("a[data-open-window]");
-    const id = link?.dataset.openWindow;
-    if (!link || !id || !wins.has(id)) return;
+    const doc = new DOMParser().parseFromString(await response.text(), "text/html");
+    const source = doc.querySelector<HTMLElement>("[data-window]");
+    if (!source) throw new Error(`Fragment ${fragmentUrl} has no window`);
 
-    event.preventDefault();
-    openWindow(id, { opener: link });
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    // Let the site menu close itself before windows react to Escape.
-    if (
-      document.querySelector(
-        '[data-slot="dropdown-menu-content"]:not([hidden])',
-      )
-    ) {
+    const existingId = source.dataset.windowId;
+    if (existingId && wins.has(existingId)) {
+      openWindow(existingId, opener);
       return;
     }
 
-    const active = document.activeElement as HTMLElement | null;
-    const win = active?.closest<HTMLElement>("[data-window]");
-    const id = win?.dataset.windowId;
-    if (!win || !id || win.hidden) return;
+    const el = document.importNode(source, true);
+    el.hidden = false;
+    host.append(el);
+    register(el);
+    const id = el.dataset.windowId;
+    if (id) openWindow(id, opener);
+  };
 
-    event.preventDefault();
-    closeWindow(id);
-  });
-
-  window.addEventListener("popstate", () => {
-    const id = new URL(window.location.href).searchParams.get("window");
-    wins.forEach((win, key) => {
-      if (key === id) openWindow(key, { push: false, announce: false });
-      else if (!win.el.hidden) closeWindow(key, { url: false });
-    });
-  });
-
-  // A deep-linked window is opened during init, before the browser has settled
-  // page-load focus. Re-apply it on the next frame so keyboard users land in
-  // the window they asked for.
-  const deepLinked = new URL(window.location.href).searchParams.get("window");
-  if (deepLinked) {
-    window.requestAnimationFrame(() => {
-      const win = wins.get(deepLinked);
-      if (!win || win.el.hidden) return;
-      win.el.focus({ preventScroll: true });
-      focusWindow(deepLinked);
-    });
-  }
-}
-
-/**
- * Icon rearrangement. `@dnd-kit/dom`'s optimistic sorting plugin moves the DOM
- * nodes during the drag, so on `dragend` the DOM already reflects the new
- * order. We only persist it.
- */
-function initIconSorting(desktop: HTMLElement) {
-  const grid = desktop.querySelector<HTMLElement>("[data-sortable-grid]");
-  if (!grid) return;
-
-  const storageKey = `kevan:desktop-order:${grid.dataset.sortableGrid ?? "default"}`;
-  const announcer = document.querySelector<HTMLElement>(
-    "[data-window-announcer]",
+  host.querySelectorAll<HTMLElement>("[data-window]").forEach(register);
+  stack = { windows: stack.windows, focused: stack.focused ?? stack.windows.at(-1)?.id ?? null };
+  paintZ();
+  window.history.replaceState(
+    { windows: stack.windows, focused: stack.focused },
+    "",
+    window.location.href,
   );
 
-  // Only direct children: the drag feedback plugin can briefly clone an item
-  // into the DOM, and a `querySelectorAll` would count that clone too.
-  const items = () =>
-    Array.from(grid.children).filter(
-      (el): el is HTMLElement =>
-        el instanceof HTMLElement && el.hasAttribute("data-sortable-item"),
-    );
+  document.addEventListener("click", (event) => {
+    const target = event.target as Element | null;
+    const link = target?.closest<HTMLAnchorElement>("a[href]");
+    if (!link) return;
 
-  const persist = () => {
-    const order = [
-      ...new Set(
-        items()
-          .map((el) => el.dataset.iconId)
-          .filter((id): id is string => Boolean(id)),
-      ),
-    ];
+    const intercept = shouldIntercept({
+      button: event.button,
+      metaKey: event.metaKey,
+      ctrlKey: event.ctrlKey,
+      shiftKey: event.shiftKey,
+      altKey: event.altKey,
+      defaultPrevented: event.defaultPrevented,
+      href: link.getAttribute("href"),
+      target: link.getAttribute("target"),
+      download: link.hasAttribute("download"),
+      siteOrigin: window.location.origin,
+    });
+    if (!intercept) return;
 
-    try {
-      window.localStorage.setItem(storageKey, JSON.stringify(order));
-    } catch {
-      // Storage can be disabled; reordering still works for this session.
-    }
-  };
-
-  const announce = (message: string) => {
-    if (announcer) announcer.textContent = message;
-  };
-
-  try {
-    const saved = JSON.parse(window.localStorage.getItem(storageKey) ?? "null");
-    if (Array.isArray(saved)) {
-      for (const iconId of saved) {
-        const item = items().find((el) => el.dataset.iconId === iconId);
-        if (item) grid.append(item);
-      }
-    }
-  } catch {
-    // Ignore malformed or unavailable storage; the server order still works.
-  }
-
-  // Pointer dragging via dnd-kit. The keyboard sensor is removed below and
-  // replaced with the explicit arrow-key handler, which is easier to control
-  // and announce than a 10px virtual drag.
-  const manager = new DragDropManager({
-    sensors: (defaults) => defaults.filter((sensor) => sensor !== KeyboardSensor),
-  });
-
-  items().forEach((el, index) => {
-    new Sortable(
-      {
-        id: el.dataset.iconId ?? String(index),
-        index,
-        element: el,
-        handle: el.querySelector<HTMLElement>("[data-sortable-handle]") ?? undefined,
-        group: grid.dataset.sortableGrid ?? "icons",
-      },
-      manager,
-    );
-  });
-
-  manager.monitor.addEventListener("dragend", (event) => {
-    if (event.canceled) return;
-
-    // Defer past dnd-kit's own cleanup so any feedback clone is gone before
-    // the final order is read.
-    window.setTimeout(persist, 0);
-  });
-
-  // Keyboard reordering: one grid cell per arrow key press.
-  grid.addEventListener("keydown", (event) => {
-    if (!(event.target instanceof Element)) return;
-
-    const handle = event.target.closest<HTMLElement>("[data-sortable-handle]");
-    if (!handle) return;
-
-    const step =
-      event.key === "ArrowLeft" || event.key === "ArrowUp"
-        ? -1
-        : event.key === "ArrowRight" || event.key === "ArrowDown"
-          ? 1
-          : 0;
-    if (!step) return;
-
-    const item = handle.closest<HTMLElement>("[data-sortable-item]");
-    if (!item) return;
-
-    const all = items();
-    const target = all[all.indexOf(item) + step];
-    if (!target) return;
-
+    const url = new URL(link.href, window.location.origin);
+    const byUrl = [...wins.values()].find((win) => win.el.dataset.url === url.pathname);
+    const id = link.dataset.openWindow ?? (url.pathname.replace(/^\/apps\//, "").replace(/\/$/, "") || "disk");
     event.preventDefault();
 
-    if (step < 0) grid.insertBefore(item, target);
-    else grid.insertBefore(item, target.nextSibling);
+    if (byUrl) openWindow(byUrl.el.dataset.windowId ?? id, link);
+    else if (wins.has(id)) openWindow(id, link);
+    else fetchWindow(url.pathname, link).catch(() => window.location.assign(url.pathname));
+  });
 
-    handle.focus();
-    persist();
+  document.addEventListener("click", (event) => {
+    if (!(event.target as Element)?.closest("[data-window-menu]")) closeMenus();
+  });
 
-    const label =
-      item.querySelector(".os-icon-label")?.textContent?.trim() ??
-      item.dataset.iconId ??
-      "Icon";
-    announce(
-      `${label} moved to position ${items().indexOf(item) + 1} of ${items().length}.`,
-    );
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      const openMenu = document.querySelector<HTMLElement>("[data-window-menu-panel]:not(.hidden)");
+      if (openMenu) {
+        event.preventDefault();
+        const win = openMenu.closest<HTMLElement>("[data-window]");
+        closeMenus();
+        if (win) menuButtonFor(win)?.focus();
+        return;
+      }
+    }
+
+    if (event.key !== "Escape" || !stack.focused) return;
+    const win = wins.get(stack.focused);
+    if (!win || win.el.hidden || win.keyMode) return;
+    event.preventDefault();
+    closeWindow(stack.focused);
+  });
+
+  window.addEventListener("popstate", (event) => {
+    const next = event.state as { windows?: WindowRef[]; focused?: string | null } | null;
+    if (!next?.windows) return;
+
+    const nextIds = new Set(next.windows.map((ref) => ref.id));
+    for (const id of [...wins.keys()]) {
+      if (nextIds.has(id)) continue;
+      const win = wins.get(id);
+      if (win) win.el.hidden = true;
+    }
+
+    stack = { windows: next.windows, focused: next.focused ?? null };
+    paintZ();
+
+    const missing = next.windows.filter((ref) => !wins.has(ref.id));
+    Promise.all(
+      missing.map((ref) => fetchWindow(ref.url, null).catch(() => undefined)),
+    ).then(() => {
+      if (stack.focused) {
+        const win = wins.get(stack.focused);
+        win?.el.focus({ preventScroll: true });
+      }
+    });
   });
 }
-
-function initSelection(desktop: HTMLElement) {
-  const area = desktop.querySelector<HTMLElement>("[data-desktop-surface]");
-  if (!area) return;
-
-  const selectables = area.querySelectorAll<HTMLElement>("[data-selectable]");
-  if (!selectables.length) return;
-
-  selection = new DragSelect({
-    area,
-    selectables,
-    selectedClass: "is-selected",
-    selectableClass: "is-selectable",
-    multiSelectKeys: ["Shift", "Control", "Meta"],
-    draggability: false,
-    keyboardDrag: false,
-  });
-}
-
-const desktop = document.querySelector<HTMLElement>("[data-desktop]");
-if (desktop) initDesktop(desktop);

@@ -26,6 +26,11 @@ for (const url of urls) {
   if (!/<link rel="canonical" href="[^"]+"/.test(html)) fail(url, "missing canonical");
   if (/rel="canonical" href="[^"]*\?/.test(html)) fail(url, "canonical has a query string");
   if (!html.includes("<main")) fail(url, "missing main");
+  if (pathname.startsWith("/apps/")) {
+    if (!html.includes("data-window")) fail(url, "missing window");
+    if (!html.includes("data-url=")) fail(url, "missing data-url");
+    if (!html.includes("data-view=")) fail(url, "missing data-view");
+  }
   const segments = pathname.split("/").filter(Boolean);
   if (segments.length >= 3 && !html.includes("prose")) fail(url, "entry has no body");
 
