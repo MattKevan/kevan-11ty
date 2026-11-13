@@ -1,12 +1,13 @@
 ---
-import { BookOpen, FileText, HardDrive, Info, UserRound } from "@lucide/astro";
+import { BookOpen, FileText, HardDrive, Info, Newspaper, UserRound } from "@lucide/astro";
+import type { IconName } from "../../desktop/types";
 
 interface Props {
   href: string;
   label: string;
   /** If set, the client script opens this window instead of navigating. */
   window?: string;
-  icon?: "disk" | "about" | "folder" | "doc" | "readme" | "app";
+  icon?: IconName;
 }
 
 const { href, label, window: openWindow, icon = "doc" } = Astro.props;
@@ -20,7 +21,9 @@ const Glyph =
         ? BookOpen
         : icon === "app"
           ? Info
-          : FileText;
+          : icon === "news"
+            ? Newspaper
+            : FileText;
 ---
 
 <a

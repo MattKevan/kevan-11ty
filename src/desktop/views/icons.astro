@@ -1,0 +1,11 @@
+---
+import GridIcon from "../../components/desktop/GridIcon.astro";
+interface Item { id: string; label: string; href: string; window?: string; icon?: string }
+interface Props { items: Item[]; label: string }
+const { items, label } = Astro.props;
+---
+<ul class="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-0.5 p-0" aria-label={label}>
+  {items.map((item) => (
+    <GridIcon id={item.id} href={item.href} window={item.window} label={item.label} icon={item.icon as any} sortable={false} />
+  ))}
+</ul>

@@ -1,5 +1,6 @@
 ---
-import { BookOpen, FileText, HardDrive, Info, UserRound } from "@lucide/astro";
+import { BookOpen, FileText, HardDrive, Info, Newspaper, UserRound } from "@lucide/astro";
+import type { IconName } from "../../desktop/types";
 
 interface Props {
   /** Stable id, used to persist the sort order. */
@@ -8,7 +9,7 @@ interface Props {
   label: string;
   /** If set, the client script opens this window instead of navigating. */
   window?: string;
-  icon?: "disk" | "about" | "folder" | "doc" | "readme" | "app";
+  icon?: IconName;
   /** Only the Archive grid is reorderable; disable the drag handle elsewhere. */
   sortable?: boolean;
 }
@@ -31,7 +32,9 @@ const Glyph =
         ? BookOpen
         : icon === "app"
           ? Info
-          : FileText;
+          : icon === "news"
+            ? Newspaper
+            : FileText;
 ---
 
 <li

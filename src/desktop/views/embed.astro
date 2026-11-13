@@ -1,0 +1,9 @@
+---
+interface Props { title: string; src: string; minWidth?: number }
+const { title, src, minWidth } = Astro.props;
+---
+<div class="border border-black p-4">
+  <h2 class="mb-2 text-base font-bold">{title}</h2>
+  <p class="mb-3 text-sm">This app needs a window at least {minWidth}px wide. Open it full screen if your window is smaller.</p>
+  <a class="underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" href={src}>Open {title} full screen</a>
+</div>

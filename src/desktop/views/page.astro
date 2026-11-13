@@ -1,0 +1,6 @@
+---
+import ContentBody from "../../components/ContentBody.astro";
+interface Props { body?: string; format?: "markdown" | "html" }
+const { body = "", format = "markdown" } = Astro.props;
+---
+<ContentBody body={body} bodyFormat={format} class="!px-0 !py-0" />

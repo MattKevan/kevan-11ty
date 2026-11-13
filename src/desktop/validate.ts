@@ -45,7 +45,12 @@ export function validateTree(
   const ids = new Set<string>();
   const paths = new Set<string>();
 
-  const visit = (node: DesktopNode, ancestry: string[], orders: Map<number, string>) => {
+  const visit = (
+    node: DesktopNode,
+    ancestry: string[],
+    depth: number,
+    orders: Map<number, string>,
+  ) => {
     if (ids.has(node.id)) {
       problems.push(problem("duplicate-id", node.id, `Duplicate id "${node.id}"`));
     }
@@ -67,13 +72,12 @@ export function validateTree(
         break;
       }
     }
-    for (const segment of segments) {
-      if (context.reserved.includes(segment)) {
-        problems.push(
-          problem("reserved-path", node.id, `${node.id} uses the reserved path "${segment}"`),
-        );
-        break;
-      }
+    // Reserved names only collide at the top level, where /apps/<name>/ would
+    // shadow /admin/, /octanaut/ or a generated artifact.
+    if (depth === 1 && context.reserved.includes(node.path)) {
+      problems.push(
+        problem("reserved-path", node.id, `${node.id} uses the reserved path "${node.path}"`),
+      );
     }
 
     if (!isIconName(node.icon)) {
@@ -130,12 +134,12 @@ export function validateTree(
     if (node.kind === "folder") {
       const childOrders = new Map<number, string>();
       for (const child of node.children) {
-        visit(child, path ? path.split("/") : [], childOrders);
+        visit(child, path ? path.split("/") : [], depth + 1, childOrders);
       }
     }
   };
 
-  visit(root, [], new Map());
+  visit(root, [], 0, new Map());
   return problems;
 }
 

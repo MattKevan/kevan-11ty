@@ -1,0 +1,25 @@
+---
+import { formatDate } from "../../lib/content";
+interface Item { id: string; title: string; description?: string; date?: Date; href: string }
+interface Props { items: Item[]; label: string; latest?: Item }
+const { items, label, latest } = Astro.props;
+---
+<div class="grid gap-4 md:grid-cols-[16rem_1fr]">
+  <ul class="m-0 list-none divide-y divide-black border-y border-black p-0" aria-label={label}>
+    {items.map((item) => (
+      <li class="py-2">
+        <a class="block font-bold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" href={item.href}>{item.title}</a>
+        {item.date && <time class="text-xs" datetime={item.date.toISOString()}>{formatDate(item.date)}</time>}
+      </li>
+    ))}
+  </ul>
+  {latest && (
+    <article class="border border-black p-4">
+      <p class="text-xs uppercase tracking-wide">Latest</p>
+      <h2 class="mb-2 text-lg font-bold"><a class="hover:underline" href={latest.href}>{latest.title}</a></h2>
+      {latest.date && <p class="mb-2 text-xs">{formatDate(latest.date)}</p>}
+      {latest.description && <p>{latest.description}</p>}
+      <p class="mt-3"><a class="underline underline-offset-2" href={latest.href}>Read the post</a></p>
+    </article>
+  )}
+</div>

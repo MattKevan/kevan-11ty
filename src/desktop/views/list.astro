@@ -1,0 +1,19 @@
+---
+import { formatDate } from "../../lib/content";
+interface Item { id: string; title: string; description?: string; date?: Date; href: string }
+interface Props { items: Item[]; label: string }
+const { items, label } = Astro.props;
+---
+<ul class="m-0 list-none divide-y divide-black border-y border-black p-0" aria-label={label}>
+  {items.map((item) => (
+    <li class="py-3">
+      <a class="block hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black" href={item.href}>
+        <span class="flex flex-wrap items-baseline justify-between gap-2">
+          <span class="font-bold">{item.title}</span>
+          {item.date && <time class="text-xs" datetime={item.date.toISOString()}>{formatDate(item.date)}</time>}
+        </span>
+        {item.description && <span class="mt-1 block text-sm">{item.description}</span>}
+      </a>
+    </li>
+  ))}
+</ul>
