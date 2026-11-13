@@ -43,9 +43,11 @@ const Glyph =
   data-icon-id={id}
 >
   <a
-    class="flex w-full flex-col items-center gap-1.5 border border-transparent px-1.5 py-2.5 text-center text-xs leading-tight text-black no-underline hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-black"
+    class="flex w-full flex-col items-center gap-1.5 border border-transparent px-1.5 py-2.5 text-center text-xs leading-tight text-black no-underline hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-black [&.is-selected]:bg-black [&.is-selected]:text-white"
     href={href}
     data-open-window={openWindow}
+    data-grid-item
+    data-selectable
   >
     <span class="grid size-12 place-items-center" aria-hidden="true">
       {icon === "folder" ? (
@@ -55,7 +57,7 @@ const Glyph =
           width="31"
           height="25"
           decoding="async"
-          class="h-auto w-[38px]"
+          class="h-auto w-[38px] [.is-selected_&]:invert"
         />
       ) : icon === "doc" ? (
         <img
@@ -64,7 +66,7 @@ const Glyph =
           width="25"
           height="32"
           decoding="async"
-          class="h-[38px] w-auto"
+          class="h-[38px] w-auto [.is-selected_&]:invert"
         />
       ) : (
         <Glyph size={38} strokeWidth={1.4} />
