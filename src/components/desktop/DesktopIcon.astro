@@ -27,7 +27,7 @@ const Glyph =
 ---
 
 <a
-  class="flex w-24 flex-col items-center gap-1.5 border border-transparent p-2 text-center text-xs leading-tight text-black no-underline hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-black [&.is-selected]:bg-black [&.is-selected]:text-white"
+  class="flex w-24 flex-col items-center gap-1.5 border border-transparent p-2 text-center text-sm font-ui leading-tight text-black no-underline  focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-black "
   href={href}
   data-selectable
   data-open-window={openWindow}
@@ -55,5 +55,5 @@ const Glyph =
       <Glyph size={44} strokeWidth={1.4} />
     )}
   </span>
-  <span class="os-icon-label line-clamp-2 [overflow-wrap:anywhere]">{label}</span>
+  <span class="os-icon-label line-clamp-2 [overflow-wrap:anywhere] bg-white px-2 py-1 [.is-selected_&]:invert">{label}</span>
 </a>

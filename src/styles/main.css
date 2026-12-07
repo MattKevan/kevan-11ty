@@ -1,45 +1,47 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@plugin '@tailwindcss/typography';
 
 @font-face {
-  font-family: "Neue Machina";
-  src: url("/css/fonts/PPNeueMachina-InktrapUltrabold.woff");
-  font-weight: 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Neue Machina";
-  src: url("/css/fonts/PPNeueMachina-InktrapMedium.woff");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Neue Machina";
-  src: url("/css/fonts/PPNeueMachina-InktrapLight.woff");
+  font-family: "Departure Mono";
+  src: url("../fonts/DepartureMono-Regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Geneva";
-  src: url("/css/fonts/geneva-9-2.woff2");
+  font-family: "Pixel Operator Mono HB 8";
+  src: url("../fonts/PixelOperatorMonoHB8.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 
-@custom-variant dark (&:is(.dark *));
-@plugin "@tailwindcss/typography";
+/* narrower cut, used when a block has more than four tracks */
+@font-face {
+  font-family: "Pixel Operator Mono HB";
+  src: url("../fonts/PixelOperatorMonoHB.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@custom-variant on (&.on);
+@custom-variant selected (&.active);
+@custom-variant playing (&.playing);
 
 @theme {
-  --font-sans:  ui-sans-serif, system-ui, sans-serif;
-  --font-geneva: "Geneva", sans-serif;
+  --font-ui: "Departure Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-pixel: "Pixel Operator Mono HB 8", "Pixel Operator Mono", ui-monospace, monospace;
+  --font-pixel-narrow: "Pixel Operator Mono HB", "Pixel Operator Mono HB 8", ui-monospace, monospace;
+
+  --color-paper: #ffffff;
+  --color-ink: #000000;
+  --color-magenta: #ff00ff;
+  --color-cyan: #00ffff;
+  --color-violet: #a55aff;
 }
 
 @layer base {

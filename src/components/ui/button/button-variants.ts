@@ -8,7 +8,7 @@ export const buttonVariants = cva(
         default: "bg-primary text-primary-foreground hover:bg-primary/80",
         outline: "border-border bg-background hover:bg-muted hover:text-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50 aria-expanded:bg-muted aria-expanded:text-foreground shadow-xs",
         secondary: "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
-        ghost: "hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 aria-expanded:bg-muted aria-expanded:text-foreground",
+        ghost: "hover:bg-black hover:text-white dark:hover:bg-muted/50 aria-expanded:bg-muted aria-expanded:text-foreground",
         // shadcn/ui uses text-destructive, about 4:1 on the button's tint.
         // Mixing in a fifth of the foreground keeps 4.5:1, as the native Liquid
         // button does.

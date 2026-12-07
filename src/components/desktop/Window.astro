@@ -38,17 +38,11 @@ const {
 const hasCustomTitlebar = Astro.slots.has("titlebar");
 const titleId = `window-${id}-title`;
 
-// One place for each chrome variant, all Tailwind.
-const chromeStyles = {
-  mac: { bar: "bg-white text-black", title: "justify-center" },
-  next: { bar: "bg-neutral-800 text-neutral-50", title: "justify-start pl-1" },
-  be: { bar: "bg-neutral-200 text-black", title: "justify-center self-stretch bg-[#f2c200] px-3" },
-}[chrome];
 ---
 <section
   id={`window-${id}`}
   class:list={[
-    "group/window pointer-events-auto absolute flex min-h-[180px] min-w-[280px] flex-col border border-black bg-white text-black data-[active]:shadow-[4px_4px_0_-1px_white,_4px_4px_0_0_black]",
+    "group/window pointer-events-auto absolute flex min-h-[180px] min-w-[280px] flex-col border border-black bg-white text-black data-[active]:shadow-[2px_2px_0_0_black]",
     "max-[720px]:!left-2 max-[720px]:!top-2 max-[720px]:!h-[calc(100%-1rem)] max-[720px]:!w-[calc(100%-1rem)]",
     className,
   ]}
@@ -67,39 +61,19 @@ const chromeStyles = {
   tabindex="-1"
   style={`left:${x}px;top:${y}px;width:${width}px;height:${height}px`}
 >
-  <header
-    class:list={[
-      "flex h-[30px] flex-none touch-none select-none items-center gap-2 border-b border-black px-1.5",
-      chromeStyles.bar,
-    ]}
-    data-window-drag
-  >
-    {hasCustomTitlebar ? (
-      <slot name="titlebar" />
-    ) : (
-      <>
-        <div class="flex flex-none gap-1">
+  <header class="h-[30px] flex items-center touch-none select-none bg-white text-black items-center gap-2 border-b border-black px-1.5" data-window-drag >
+
           <button
             type="button"
             class="grid size-6 place-items-center border-0 bg-transparent p-0 leading-none hover:bg-neutral-400/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
             data-window-close
             aria-label={`Close ${title}`}
           >
-            <span class="grid size-[15px] place-items-center border border-current">
-              <X size={10} strokeWidth={2.5} aria-hidden="true" />
-            </span>
+            <span class="grid size-[15px] place-items-center border border-current"></span>
           </button>
-        </div>
 
-        <span
-          id={titleId}
-          class:list={[
-            "flex min-w-0 flex-1 items-center truncate text-center text-xs font-bold tracking-wide font-geneva",
-            chromeStyles.title,
-          ]}
-        >
-          {title}
-        </span>
+        <span id={titleId} class="flex-none truncate font-ui">{title} </span>
+        <span class="rule h-[13px] flex-1  bg-[repeating-linear-gradient(to_bottom,#000_0,#000_1px,transparent_1px,transparent_4px)]" aria-hidden="true"></span>
 
         <div class="flex flex-none gap-1">
           <button
@@ -109,22 +83,11 @@ const chromeStyles = {
             aria-label={`Zoom ${title}`}
           >
             <span class="grid size-[15px] place-items-center border border-current">
-              <Square size={7} strokeWidth={2.5} aria-hidden="true" />
+              <Square size={7} strokeWidth={2} aria-hidden="true" />
             </span>
           </button>
-          <button
-            type="button"
-            class="grid size-6 place-items-center border-0 bg-transparent p-0 leading-none hover:bg-neutral-400/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
-            data-window-menu
-            aria-haspopup="true"
-            aria-expanded="false"
-            aria-label={`Window menu for ${title}`}
-          >
-            <Menu size={12} strokeWidth={2.5} aria-hidden="true" />
-          </button>
-        </div>
-      </>
-    )}
+          </div>
+
   </header>
 
   <div class="relative min-h-0 flex-1 overflow-auto bg-white p-3.5 text-sm leading-relaxed">

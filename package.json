@@ -2,7 +2,7 @@
   "name": "kevan-tv",
   "version": "2.0.0",
   "private": true,
-  "description": "Kevan.tv \u2014 art, design and code",
+  "description": "Kevan.tv — art, design and code",
   "scripts": {
     "dev": "astro dev --host localhost --port 4322 --strictPort",
     "build": "astro build",
@@ -15,7 +15,6 @@
     "@data-slot/dropdown-menu": "^1.1.2",
     "@dnd-kit/dom": "^0.5.3",
     "@lucide/astro": "^1.66.0",
-    "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.3.5",
     "class-variance-authority": "^0.7.1",
@@ -30,6 +29,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@tailwindcss/typography": "^0.5.20",
     "js-yaml": "^5.5.0",
     "vitest": "^5.1.0",
     "wrangler": "^4.143.0"
@@ -37,6 +37,7 @@
   "allowScripts": {
     "workerd@1.20260926.1": true,
     "esbuild@0.28.2": true,
-    "esbuild@0.28.1": true
+    "esbuild@0.28.1": true,
+    "fsevents@2.3.3": true
   }
 }
